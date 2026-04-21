@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Моя зарплата — Колл-центр</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f0ede8;
+  --border: rgba(0,0,0,0.08);
+  --accent: #1a56db;
+  --accent2: #0e7c4a;
+  --danger: #c0392b;
+  --warn: #b7650a;
+  --text: #1a1a1a;
+  --muted: #6b6b6b;
+  --font-head: 'Unbounded', sans-serif;
+  --font-body: 'Golos Text', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; }
+
+.header {
+  background: var(--text); color: #fff;
+  padding: 28px 36px 24px;
+}
+.header-eyebrow { font-family: var(--font-head); font-size: 9px; letter-spacing: .18em; color: rgba(255,255,255,.5); text-transform: uppercase; margin-bottom: 10px; }
+.header h1 { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: #fff; }
+.header-sub { font-size: 13px; color: rgba(255,255,255,.6); margin-top: 6px; }
+
+.container { max-width: 680px; margin: 0 auto; padding: 28px 24px 48px; }
+
+.card {
+  background: var(--surface); border-radius: 16px; padding: 22px 24px;
+  border: 1px solid var(--border); margin-bottom: 14px;
+}
+.card-title { font-family: var(--font-head); font-size: 10px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; margin-bottom: 16px; }
+
+.data-row { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.data-row:last-child { border-bottom: none; }
+.lbl { color: var(--muted); }
+.val { font-weight: 600; }
+.val.g { color: var(--accent2); }
+.val.r { color: var(--danger); }
+.val.b { color: var(--accent); }
+
+.tier-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: 10px; margin-bottom: 8px;
+  background: var(--surface2); font-size: 14px;
+}
+.tier-row:last-child { margin-bottom: 0; }
+.tier-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.tier-label { color: var(--muted); flex: 1; }
+.tier-val { font-weight: 600; }
+
+.bonus-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 10px; margin-bottom: 8px;
+  border: 1.5px solid var(--border); font-size: 14px;
+}
+.bonus-icon { font-size: 18px; }
+.bonus-desc { flex: 1; }
+.bonus-desc strong { display: block; font-weight: 600; font-size: 14px; }
+.bonus-desc span { font-size: 12px; color: var(--muted); }
+.bonus-amount { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--accent2); }
+
+/* slider */
+.sl-wrap { margin-bottom: 18px; }
+.sl-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+.sl-header .lbl2 { color: var(--muted); }
+.sl-header .val2 { font-weight: 600; color: var(--text); font-family: var(--font-head); font-size: 13px; }
+input[type=range] {
+  width: 100%; -webkit-appearance: none; height: 5px; border-radius: 99px;
+  background: var(--surface2); outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+.track-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+.result-big {
+  text-align: center; padding: 28px 20px;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d3748 100%);
+  border-radius: 16px; color: #fff; margin-bottom: 14px;
+}
+.result-big .label { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 10px; font-family: var(--font-head); letter-spacing: .08em; }
+.result-big .amount { font-family: var(--font-head); font-size: 36px; font-weight: 700; color: #4ade80; }
+.result-big .note { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 8px; }
+
+.breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.bk-card { background: var(--surface2); border-radius: 10px; padding: 12px 14px; }
+.bk-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.bk-val { font-size: 17px; font-weight: 600; }
+
+.toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.toggle-label { font-size: 13px; color: var(--text); }
+.toggle {
+  position: relative; width: 44px; height: 24px; background: var(--surface2);
+  border-radius: 99px; cursor: pointer; border: 1.5px solid var(--border); transition: background .2s;
+}
+.toggle.on { background: var(--danger); border-color: var(--danger); }
+.toggle-thumb {
+  position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+  background: #fff; border-radius: 50%; transition: transform .2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.toggle.on .toggle-thumb { transform: translateX(20px); }
+
+.pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+.pill-new { background: rgba(11,125,74,.1); color: var(--accent2); }
+.pill-exp { background: rgba(26,86,219,.1); color: var(--accent); }
+
+.info-box { background: rgba(26,86,219,.07); border: 1px solid rgba(26,86,219,.15); border-radius: 10px; padding: 14px 16px; font-size: 13px; color: #1a3a8f; margin-bottom: 14px; line-height: 1.6; }
+.warn-box { background: rgba(192,57,43,.07); border: 1px solid rgba(192,57,43,.15); border-radius: 10px; padding: 14px 16px; font-size: 13px; color: var(--danger); margin-top: 10px; line-height: 1.6; }
+
+@media (max-width: 480px) {
+  .container { padding: 20px 16px 40px; }
+  .result-big .amount { font-size: 28px; }
+  .breakdown-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Колл-центр · Астана</div>
+  <h1>Сколько я могу заработать?</h1>
+  <div class="header-sub">Рассчитай свою зарплату за месяц</div>
+</div>
+
+<div class="container">
+
+  <!-- СТРУКТУРА -->
+  <div class="card">
+    <div class="card-title">Из чего состоит зарплата</div>
+    <div class="data-row"><span class="lbl">Фиксированная часть</span><span class="val">120 000 ₸</span></div>
+    <div class="data-row"><span class="lbl">График работы</span><span class="val">8 часов / 6 через 1</span></div>
+    <div class="data-row"><span class="lbl">Сдельная часть</span><span class="val b">за каждого пришедшего клиента</span></div>
+    <div class="data-row"><span class="lbl">Бонусы</span><span class="val g">за выполнение плана</span></div>
+  </div>
+
+  <!-- СТАВКИ -->
+  <div class="card">
+    <div class="card-title">Ставка за пришедшего клиента</div>
+    <div class="tier-row">
+      <div class="tier-dot" style="background:#888;"></div>
+      <span class="tier-label">1–40 клиентов</span>
+      <span class="tier-val">800 ₸ / чел</span>
+    </div>
+    <div class="tier-row">
+      <div class="tier-dot" style="background:#1a56db;"></div>
+      <span class="tier-label">41–60 клиентов</span>
+      <span class="tier-val" style="color:var(--accent);">900 ₸ / чел</span>
+    </div>
+    <div class="tier-row">
+      <div class="tier-dot" style="background:#0e7c4a;"></div>
+      <span class="tier-label">61–80 клиентов</span>
+      <span class="tier-val" style="color:var(--accent2);">1 000 ₸ / чел</span>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted);padding-top:10px;border-top:1px solid var(--border);">
+      Чем больше клиентов пришло — тем выше ставка за каждого
+    </div>
+  </div>
+
+  <!-- БОНУСЫ -->
+  <div class="card">
+    <div class="card-title">Бонусы за план</div>
+    <div class="bonus-row">
+      <div class="bonus-icon">📅</div>
+      <div class="bonus-desc">
+        <strong>Недельный план — 50 клиентов</strong>
+        <span>Выполнил за неделю — получаешь бонус сразу</span>
+      </div>
+      <div class="bonus-amount">+10 000 ₸</div>
+    </div>
+    <div class="bonus-row">
+      <div class="bonus-icon">🗓️</div>
+      <div class="bonus-desc">
+        <strong>Месячный план — 180 клиентов</strong>
+        <span>Выполнил за месяц — дополнительный бонус</span>
+      </div>
+      <div class="bonus-amount">+20 000 ₸</div>
+    </div>
+    <div style="margin-top:6px;font-size:12px;color:var(--muted);">
+      Недельный бонус независим — каждую неделю отдельный шанс заработать +10К
+    </div>
+  </div>
+
+  <!-- ИСПЫТАТЕЛЬНЫЙ -->
+  <div class="card">
+    <div class="card-title">Испытательный период</div>
+    <div class="info-box">
+      <strong>Первый месяц — новичковый план: 8 клиентов в день</strong><br>
+      В первый месяц план мягче — даём время войти в ритм. Бонусы за план в этот период не начисляются, сдельная часть и фикс — в полном объёме.
+    </div>
+  </div>
+
+  <div class="warn-box">
+    ⚠ Важно: учитываются только <strong>пришедшие</strong> клиенты. Если клиент записался, но не пришёл — не считается. Низкая доходимость (&lt;50%) — штраф 10% от выплаты.
+  </div>
+
+  <!-- КАЛЬКУЛЯТОР -->
+  <div class="card" style="margin-top:20px;">
+    <div class="card-title">Посчитай свою зарплату</div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">Я новичок (первый месяц)</span>
+      <div class="toggle" id="newbie-toggle" onclick="toggleNewbie()">
+        <div class="toggle-thumb"></div>
+      </div>
+    </div>
+
+    <div class="sl-wrap">
+      <div class="sl-header">
+        <span class="lbl2">Пришедших клиентов за месяц</span>
+        <span class="val2" id="vis-out">180</span>
+      </div>
+      <input type="range" min="0" max="250" value="180" id="vis-sl" oninput="recalc()">
+      <div class="track-labels"><span>0</span><span>80</span><span>160</span><span>250</span></div>
+    </div>
+
+    <div class="sl-wrap">
+      <div class="sl-header">
+        <span class="lbl2">Недель с выполненным планом (из 4)</span>
+        <span class="val2" id="wk-out">4</span>
+      </div>
+      <input type="range" min="0" max="4" step="1" value="4" id="wk-sl" oninput="recalc()">
+      <div class="track-labels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+    </div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">Месячный план (180) выполнен</span>
+      <div class="toggle on" id="mp-toggle" onclick="toggleMP()">
+        <div class="toggle-thumb"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-big">
+    <div class="label">Итого за месяц на руки</div>
+    <div class="amount" id="r-total">340 000 ₸</div>
+    <div class="note" id="r-note">из которых 40 000 ₸ — бонусы за план</div>
+  </div>
+
+  <div class="breakdown-grid">
+    <div class="bk-card">
+      <div class="bk-label">Фикс</div>
+      <div class="bk-val" id="r-fix">120 000 ₸</div>
+    </div>
+    <div class="bk-card">
+      <div class="bk-label">Сдельная</div>
+      <div class="bk-val" id="r-piece">162 000 ₸</div>
+    </div>
+    <div class="bk-card">
+      <div class="bk-label">Нед. бонусы</div>
+      <div class="bk-val" style="color:var(--accent2);" id="r-wk">+40 000 ₸</div>
+    </div>
+    <div class="bk-card">
+      <div class="bk-label">Мес. бонус</div>
+      <div class="bk-val" style="color:var(--accent2);" id="r-mp">+20 000 ₸</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0;">
+    <div class="card-title">Примеры — что можно заработать</div>
+    <div class="data-row"><span class="lbl">Минимум (фикс, нет клиентов)</span><span class="val">120 000 ₸</span></div>
+    <div class="data-row"><span class="lbl">Средний результат (120 клиентов)</span><span class="val">222 000 ₸</span></div>
+    <div class="data-row"><span class="lbl">Выполнен план (180 клиентов, 4/4 нед)</span><span class="val g">342 000 ₸</span></div>
+    <div class="data-row"><span class="lbl">Перевыполнение (220 клиентов)</span><span class="val g">~420 000 ₸</span></div>
+  </div>
+
+</div>
+
+<script>
+let isNewbie = false;
+let mpDone = true;
+
+function toggleNewbie() {
+  isNewbie = !isNewbie;
+  const t = document.getElementById('newbie-toggle');
+  t.classList.toggle('on', isNewbie);
+  // disable weekly bonus slider if newbie
+  document.getElementById('wk-sl').disabled = isNewbie;
+  document.getElementById('wk-sl').style.opacity = isNewbie ? '0.35' : '1';
+  recalc();
+}
+
+function toggleMP() {
+  mpDone = !mpDone;
+  document.getElementById('mp-toggle').classList.toggle('on', mpDone);
+  recalc();
+}
+
+function calcPiece(vis) {
+  if (vis <= 40) return vis * 800;
+  if (vis <= 60) return 40*800 + (vis-40)*900;
+  if (vis <= 80) return 40*800 + 20*900 + (vis-60)*1000;
+  return 40*800 + 20*900 + 20*1000 + (vis-80)*1000;
+}
+
+function fmt(n) { return n.toLocaleString('ru') + ' ₸'; }
+
+function recalc() {
+  const vis = +document.getElementById('vis-sl').value;
+  const wk = isNewbie ? 0 : +document.getElementById('wk-sl').value;
+
+  document.getElementById('vis-out').textContent = vis;
+  document.getElementById('wk-out').textContent = isNewbie ? '—' : wk;
+
+  const fix = 120000;
+  const piece = calcPiece(vis);
+  const wkBonus = wk * 10000;
+  const mpBonus = (!isNewbie && mpDone) ? 20000 : 0;
+  const total = fix + piece + wkBonus + mpBonus;
+
+  document.getElementById('r-fix').textContent = fmt(fix);
+  document.getElementById('r-piece').textContent = fmt(piece);
+  document.getElementById('r-wk').textContent = '+' + fmt(wkBonus);
+  document.getElementById('r-mp').textContent = '+' + fmt(mpBonus);
+  document.getElementById('r-total').textContent = fmt(total);
+
+  const bonusTotal = wkBonus + mpBonus;
+  document.getElementById('r-note').textContent = bonusTotal > 0
+    ? 'из которых ' + fmt(bonusTotal) + ' — бонусы за план'
+    : 'фикс + сдельная';
+}
+
+recalc();
+</script>
+</body>
+</html>
